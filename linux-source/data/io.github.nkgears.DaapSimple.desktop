@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DaapSimple
+GenericName=Music Player
+Comment=Lightweight OwnTone / DAAP music client and remote control
+Exec=daap-simple-linux
+Icon=daap-simple-linux
+Terminal=false
+Categories=AudioVideo;Audio;Music;Player;GTK;
+Keywords=music;owntone;daap;forked-daapd;streaming;airplay;
+StartupWMClass=io.github.nkgears.DaapSimple

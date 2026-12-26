@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#297af5"/>
+      <stop offset="100%" stop-color="#6b3de6"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" ry="26" fill="url(#bg)"/>
+  <!-- House silhouette -->
+  <path d="M64 28 L29 56 L36 56 L36 94 C36 97.3 38.7 100 42 100 L86 100 C89.3 100 92 97.3 92 94 L92 56 L99 56 Z"
+        fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Eighth note inside house -->
+  <g fill="#ffffff">
+    <path d="M66 49 L66 78.2 A9 7 0 1 1 60 72.5 L60 53 L80 48 L80 74.2 A9 7 0 1 1 74 68.5 L74 53 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+[project]
+name = "daap-simple-linux"
+version = "1.0.0"
+description = "A lightweight, native GTK4/libadwaita client for OwnTone / forked-daapd (DAAP & JSON API) music libraries on Linux."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+daap-simple-linux = "daap_simple.__main__:main"
