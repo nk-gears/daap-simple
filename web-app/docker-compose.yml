@@ -1,0 +1,12 @@
+services:
+  daap-simple-web:
+    build: .
+    container_name: daap-simple-web
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - OWNTONE_URL=http://127.0.0.1:3689
+      - PORT=3690
+      - DATA_DIR=/data
+    volumes:
+      - ./data:/data

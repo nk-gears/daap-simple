@@ -22,3 +22,7 @@ xcuserdata/
 ._*
 *.swp
 *~
+
+# Web app runtime / Python cache
+__pycache__/
+web-app/data/

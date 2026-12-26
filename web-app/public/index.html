@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DaapSimple</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="DaapSimple">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css?v=7">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <div id="topbar">
+      <button id="menu-btn" class="icon-btn" type="button" title="Menu">&#9776;</button>
+      <div id="brand">
+        <span id="status-dot" class="dot dot-off"></span>
+        <span id="brand-name">DaapSimple</span>
+      </div>
+      <div id="target-toggle">
+        <button id="target-local" class="seg-btn active" type="button">This Device</button>
+        <button id="target-remote" class="seg-btn" type="button">Server</button>
+      </div>
+      <div id="search-wrap">
+        <input id="search-input" type="search" placeholder="Search music..." autocomplete="off" autocorrect="off" autocapitalize="none">
+        <button id="search-clear" class="icon-btn small-btn hidden" type="button">&times;</button>
+      </div>
+      <button id="refresh-btn" class="icon-btn" type="button" title="Refresh">&#8635;</button>
+    </div>
+
+    <!-- Main Area -->
+    <div id="workspace">
+      <div id="sidebar-backdrop" class="hidden"></div>
+      <div id="sidebar">
+        <div class="nav-section">
+          <div class="nav-heading">Library</div>
+          <div class="nav-item active" data-nav="allTracks">All Tracks <span class="badge" id="badge-songs">0</span></div>
+          <div class="nav-item" data-nav="artists">Artists <span class="badge" id="badge-artists">0</span></div>
+          <div class="nav-item" data-nav="albums">Albums <span class="badge" id="badge-albums">0</span></div>
+          <div class="nav-item" data-nav="topRated">Rated <span class="badge" id="badge-rated">0</span></div>
+          <div class="nav-item" data-nav="serverQueue">Server Queue <span class="badge" id="badge-queue">0</span></div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-heading">Server Playlists</div>
+          <div id="remote-playlists-nav"></div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-heading">
+            Saved Playlists
+            <button id="new-playlist-btn" class="heading-btn" type="button">+</button>
+          </div>
+          <div id="local-playlists-nav"></div>
+        </div>
+
+        <div id="server-meta">
+          <div id="server-meta-line">Connecting...</div>
+        </div>
+      </div>
+
+      <div id="main">
+        <div id="section-header">
+          <div id="header-text">
+            <h1 id="section-title">All Tracks</h1>
+            <div id="section-subtitle">Connecting to OwnTone...</div>
+          </div>
+          <div id="header-actions"></div>
+        </div>
+        <div id="content" class="scroll-y"></div>
+      </div>
+    </div>
+
+    <!-- Persistent Bottom Player Bar -->
+    <div id="playerbar">
+      <div id="now-left">
+        <div id="now-art-wrap">
+          <img id="now-art" src="" alt="" class="hidden">
+          <div id="now-art-placeholder">&#9835;</div>
+        </div>
+        <div id="now-meta">
+          <div id="now-title">Nothing Playing</div>
+          <div id="now-subtitle">Choose a track to start</div>
+          <div id="now-stars" class="star-bar hidden" title="Rate this track"></div>
+        </div>
+      </div>
+
+      <div id="now-center">
+        <div id="transport">
+          <button id="btn-shuffle" class="ctrl-btn" type="button" title="Shuffle">Shuf</button>
+          <button id="btn-prev" class="ctrl-btn" type="button" title="Previous">&#9664;&#9664;</button>
+          <button id="btn-play" class="ctrl-btn play-btn" type="button" title="Play / Pause">&#9654;</button>
+          <button id="btn-next" class="ctrl-btn" type="button" title="Next">&#9654;&#9654;</button>
+          <button id="btn-repeat" class="ctrl-btn" type="button" title="Repeat">Rep</button>
+        </div>
+        <div id="seek-row">
+          <span id="time-elapsed">0:00</span>
+          <input id="seek-slider" type="range" min="0" max="100" value="0" step="1">
+          <span id="time-total">0:00</span>
+        </div>
+      </div>
+
+      <div id="now-right">
+        <button id="btn-download" class="ctrl-btn dl-btn" type="button" title="Download MP3" disabled="disabled">MP3 &#8595;</button>
+        <button id="btn-outputs" class="ctrl-btn out-btn" type="button" title="Outputs">Outputs</button>
+        <input id="vol-slider" type="range" min="0" max="100" value="85" step="1" title="Volume">
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-box">
+      <div id="modal-header">
+        <span id="modal-title">Options</span>
+        <button id="modal-close" class="icon-btn small-btn" type="button">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Element for Local iPad Playback -->
+  <audio id="audio-player" preload="none"></audio>
+
+  <script src="/app.js?v=7"></script>
+</body>
+</html>

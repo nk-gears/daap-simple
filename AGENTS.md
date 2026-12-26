@@ -47,12 +47,22 @@ daap-simple/
 ├── Package.swift
 ├── README.md                       # User-facing documentation & release/install guide
 ├── AGENTS.md                       # Agent guide, API quirks, benchmarks & verification notes
+├── WebAppSpec.md                   # ES5 iOS 9/10 web app spec, deployment & streaming fixes
 ├── DaapSimple.app/                 # Local arm64 app bundle (rebuild via scripts/build-app.sh)
 ├── releases/                       # Dual release bundles & zips (--releases)
 │   ├── DaapSimple-arm64-macOS12+.app / .zip
 │   └── DaapSimple-x86_64-macOS12.app / .zip
 ├── scripts/
 │   └── build-app.sh                # Release build + icon + Info.plist + ad-hoc codesign (--releases)
+├── web-app/                        # ES5 iOS 9/10 Home Screen web app + Python 3 proxy
+│   ├── server.py                   # Stdlib HTTP proxy (/api, /artwork, /stream, /web-playlists)
+│   ├── Dockerfile                  # python:3.12-alpine container
+│   ├── docker-compose.yml          # Host-network deployment on port 3690
+│   └── public/
+│       ├── index.html              # Home Screen meta tags & layout shell
+│       ├── styles.css              # iOS 9 Safari-compatible CSS (no vars/grid/gap)
+│       ├── app.js                  # Strict ES5 client (XHR, HTML5 <audio>, touch modals)
+│       └── apple-touch-icon.png    # 180x180 Home Screen icon
 └── Sources/DaapSimple/
     ├── DaapSimpleApp.swift         # @main entry point, URLCache cap, window & menu commands
     ├── Models.swift                # Codable/Decodable models & formatting helpers
@@ -121,6 +131,7 @@ Do **not** store SSH passwords or secrets in this repository.
   - `allow_modifying_stored_playlists = true`
   - `default_playlist_directory = "/music/BK-Songs/custom-playlist"`
   - Verified live via `GET http://192.168.1.13:3689/api/config`
+- **Web app container (`daap-simple-web`):** Deployed at `/mnt/cdisk2/dockerfiles/daap-simple-web` on `192.168.1.13` (`http://192.168.1.13:3690` → `http://127.0.0.1:3689`, `CPU=0.02%`, `MEM=15.38 MiB`). See **[WebAppSpec.md](WebAppSpec.md)** for full endpoints, ES5/iOS 9.3.5 compatibility rules, `Range`/`206` fixes, MP3 download, and Cloudflare Tunnel security notes.
 - **Library size observed:** 3,645 songs, 924 artists, 1,453 albums (~20.9 GB)
 - **Outputs observed:** `DietPi` (AirPlay 1, `alac`) and `Computer` (ALSA, `pcm`)
 

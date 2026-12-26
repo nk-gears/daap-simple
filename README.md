@@ -84,6 +84,20 @@ OwnTone 29.2 serves DAAP file streams (`/databases/1/items/{id}.mp3`) with `Cont
 - Rewrites `Content-Type` to `audio/mpeg`, `audio/mp4`, `audio/flac`, `audio/wav`, `audio/ogg`, etc. so `AVPlayer` plays reliably
 - Streams `data_kind: "url"` tracks directly from their source `http(s)://` URL
 
+## iOS 9.3.5 / 10.3.3 Web App (iPad 2, iPad 3, iPad 4)
+
+Because older 32-bit iPads cannot run SwiftUI (iOS 13+) and free sideloaded apps expire after 7 days, `web-app/` provides a **strict ES5** web client with **zero expiry** and **no jailbreak**:
+
+- **Live URL (LAN):** `http://192.168.1.13:3690`
+- **Add to Home Screen:** Open in Safari on iPad 2/3/4 → **Share → Add to Home Screen** for fullscreen launch with icon (`apple-touch-icon.png`).
+- **Features:** Dual playback (`This Device` HTML5 `<audio>` / `Server` OwnTone control), All Tracks, Artists, Albums with artwork, Search, Server Queue & Output toggles, and shared Saved Playlists (persisted in `web-app/data/playlists.json` on the server with M3U download and Save to OwnTone).
+- **Zero-dep backend (`web-app/server.py`):** Python 3 stdlib proxy running in Docker (`python:3.12-alpine`, `--network host`) that proxies `/api/*` and `/artwork/*` (no CORS issues) and `/stream/<id>.<ext>` (rewriting `application/x-dmap-tagged` + handling `HEAD`/`Range` `206` for Safari `<audio>`).
+
+```bash
+cd web-app
+docker compose up -d --build
+```
+
 ## Technical Notes
 
 For contributors and coding agents, see [AGENTS.md](AGENTS.md) for the full project layout, verified OwnTone 29.2 API quirks, macOS 12 compatibility shims, performance benchmarks, and verification checklist.
