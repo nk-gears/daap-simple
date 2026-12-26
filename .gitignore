@@ -1,0 +1,24 @@
+# SwiftPM / build artifacts
+.build/
+.swiftpm/
+DerivedData/
+*.dSYM/
+*.o
+
+# Built macOS app bundles & release archives
+DaapSimple.app/
+releases/
+*.app/
+*.zip
+*.dmg
+
+# Xcode project metadata (if generated)
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+
+# macOS & editor files
+.DS_Store
+._*
+*.swp
+*~
