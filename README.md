@@ -7,6 +7,21 @@ A lightweight, native macOS SwiftUI client for **OwnTone / forked-daapd** (DAAP 
 - **Local & remote playlists:** Create/rename/delete local playlists (stored as JSON), clone server playlists locally, export `.m3u` (with either OwnTone `/music/...` paths or HTTP stream URLs), and save playlists directly to OwnTone.
 - **Lightweight:** ~`0.1%` idle CPU, ~`73 MB` memory footprint, zero third-party dependencies.
 
+## Screenshots
+
+### macOS
+
+![DaapSimple macOS — All Tracks](assets/screenshots/macos/01-all-tracks.png)
+
+![DaapSimple macOS — New Playlist](assets/screenshots/macos/04-new-playlist-sheet.png)
+
+![DaapSimple macOS — OwnTone Server Settings](assets/screenshots/macos/05-settings-sheet.png)
+
+## Other Platforms & Self-Hosting
+
+- **Linux:** refer to [linux-source/](linux-source/)
+- **Self-Hosting Web App:** refer to [web-app/](web-app/) (details in [WebAppSpec.md](WebAppSpec.md))
+
 ## Releases (macOS 12.0+)
 
 Pre-built bundles and `.zip` archives are generated in `releases/`:
