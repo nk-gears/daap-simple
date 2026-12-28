@@ -9,7 +9,7 @@ A lightweight, native macOS SwiftUI client for **OwnTone / forked-daapd** (DAAP 
 
 ## Screenshots
 
-### macOS
+### macOS Screenshots
 
 ![DaapSimple macOS — All Tracks](assets/screenshots/macos/01-all-tracks.png)
 
