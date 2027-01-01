@@ -40,6 +40,99 @@
   };
 
   var audio = document.getElementById("audio-player");
+  var STATE_KEY = "daap_ui_state_v1";
+  var pendingRestoreTime = 0;
+  var lastStateSaveAt = 0;
+  var stateReady = false;
+
+  function slimTrack(t) {
+    if (!t) return null;
+    return {
+      id: t.id,
+      title: t.title || "",
+      artist: t.artist || "",
+      album: t.album || "",
+      length_ms: t.length_ms || 0,
+      type: t.type || "mp3",
+      data_kind: t.data_kind || "",
+      path: t.path || "",
+      uri: t.uri || "",
+      artwork_url: t.artwork_url || "",
+      rating: t.rating || 0
+    };
+  }
+
+  function readSavedUIState() {
+    try {
+      var raw = window.localStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveUIState(force) {
+    if (!stateReady) return;
+    var now = (new Date()).getTime();
+    if (!force && now - lastStateSaveAt < 3000) return;
+    lastStateSaveAt = now;
+
+    // Cap stored queue at 200 tracks around localIndex to stay well within iOS 9 localStorage quota
+    var qSlice = [];
+    var savedIdx = -1;
+    if (state.localQueue && state.localQueue.length) {
+      var maxQ = 200;
+      var start = 0;
+      var end = state.localQueue.length;
+      if (end > maxQ) {
+        var anchor = state.localIndex >= 0 ? state.localIndex : 0;
+        start = Math.max(0, anchor - 50);
+        end = Math.min(state.localQueue.length, start + maxQ);
+        start = Math.max(0, end - maxQ);
+      }
+      for (var i = start; i < end; i++) {
+        qSlice.push(slimTrack(state.localQueue[i]));
+      }
+      if (state.localIndex >= start && state.localIndex < end) {
+        savedIdx = state.localIndex - start;
+      }
+    }
+
+    var savedAlbum = null;
+    if (state.activeAlbum) {
+      savedAlbum = {
+        id: state.activeAlbum.id,
+        name: state.activeAlbum.name || "",
+        artist: state.activeAlbum.artist || "",
+        artwork_url: state.activeAlbum.artwork_url || ""
+      };
+    }
+
+    var curTime = 0;
+    if (pendingRestoreTime > 0) {
+      curTime = pendingRestoreTime;
+    } else if (audio && audio.currentTime && isFinite(audio.currentTime) && audio.currentTime > 0) {
+      curTime = Math.floor(audio.currentTime);
+    }
+
+    var payload = {
+      target: state.target,
+      section: state.section,
+      activePlaylistId: state.activePlaylistId,
+      activeArtistName: state.activeArtistName,
+      activeAlbum: savedAlbum,
+      ratingFilter: state.ratingFilter,
+      localShuffle: !!state.localShuffle,
+      localRepeat: state.localRepeat || "off",
+      localQueue: qSlice,
+      localIndex: savedIdx,
+      localTime: curTime
+    };
+    try {
+      window.localStorage.setItem(STATE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
 
   function el(id) {
     return document.getElementById(id);
@@ -217,6 +310,39 @@
   }
 
   // --- Initial Load ---
+  function restoreInitialSection(saved) {
+    stateReady = true;
+    if (!saved) {
+      selectSection("allTracks");
+      return;
+    }
+    var sec = saved.section || "allTracks";
+    if (sec === "localPlaylist" && saved.activePlaylistId && findLocalPlaylist(saved.activePlaylistId)) {
+      state.activePlaylistId = saved.activePlaylistId;
+      selectSection("localPlaylist");
+    } else if (sec === "remotePlaylist" && saved.activePlaylistId && findRemotePlaylist(saved.activePlaylistId)) {
+      state.activePlaylistId = saved.activePlaylistId;
+      selectSection("remotePlaylist");
+    } else if (sec === "albums" && saved.activeAlbum && saved.activeAlbum.id) {
+      state.section = "albums";
+      updateSidebarHighlight();
+      loadAlbumTracks(saved.activeAlbum);
+    } else if (sec === "artists" && saved.activeArtistName) {
+      state.section = "artists";
+      updateSidebarHighlight();
+      loadArtistTracks({ name: saved.activeArtistName });
+    } else if (sec === "artists" || sec === "albums" || sec === "topRated" || sec === "serverQueue" || sec === "allTracks") {
+      selectSection(sec);
+    } else {
+      selectSection("allTracks");
+    }
+    if (saved.target === "remote") {
+      setTarget("remote");
+    } else {
+      updatePlayerBar();
+    }
+  }
+
   function bootstrap() {
     try {
       var savedVol = window.localStorage.getItem("daap_vol");
@@ -227,6 +353,30 @@
     } catch (e) {}
     audio.volume = state.localVolume;
     el("vol-slider").value = Math.round(state.localVolume * 100);
+
+    var saved = readSavedUIState();
+    if (saved) {
+      if (saved.ratingFilter) state.ratingFilter = saved.ratingFilter;
+      state.localShuffle = !!saved.localShuffle;
+      if (saved.localRepeat === "off" || saved.localRepeat === "all" || saved.localRepeat === "single") {
+        state.localRepeat = saved.localRepeat;
+      }
+      if (saved.localQueue && saved.localQueue.length && typeof saved.localIndex === "number" && saved.localIndex >= 0 && saved.localIndex < saved.localQueue.length) {
+        state.localQueue = saved.localQueue;
+        state.localIndex = saved.localIndex;
+        pendingRestoreTime = (typeof saved.localTime === "number" && saved.localTime > 0) ? saved.localTime : 0;
+        var lt = state.localQueue[state.localIndex];
+        if (lt && lt.id) {
+          audio.setAttribute("src", trackStreamUrl(lt));
+        }
+      }
+      if (saved.target === "remote") {
+        state.target = "remote";
+        el("target-local").className = "seg-btn";
+        el("target-remote").className = "seg-btn active";
+      }
+      updatePlayerBar();
+    }
 
     xhrJSON("GET", "/api/config", null, function (err, cfg) {
       if (err || !cfg) {
@@ -243,10 +393,17 @@
 
       loadStats();
       loadRatedCount();
-      loadRemotePlaylists();
-      loadLocalPlaylists();
       refreshRemoteState();
-      selectSection("allTracks");
+
+      var initDone = 0;
+      function afterPlaylists() {
+        initDone++;
+        if (initDone === 2) {
+          restoreInitialSection(saved);
+        }
+      }
+      loadRemotePlaylists(afterPlaylists);
+      loadLocalPlaylists(afterPlaylists);
     });
   }
 
@@ -280,19 +437,23 @@
     });
   }
 
-  function loadRemotePlaylists() {
+  function loadRemotePlaylists(cb) {
     xhrJSON("GET", "/api/library/playlists", null, function (err, data) {
-      if (err || !data) return;
-      state.remotePlaylists = data.items || [];
-      renderSidebarPlaylists();
+      if (!err && data) {
+        state.remotePlaylists = data.items || [];
+        renderSidebarPlaylists();
+      }
+      if (cb) cb();
     });
   }
 
-  function loadLocalPlaylists() {
+  function loadLocalPlaylists(cb) {
     xhrJSON("GET", "/web-playlists", null, function (err, data) {
-      if (err || !data) return;
-      state.localPlaylists = data.items || [];
-      renderSidebarPlaylists();
+      if (!err && data) {
+        state.localPlaylists = data.items || [];
+        renderSidebarPlaylists();
+      }
+      if (cb) cb();
     });
   }
 
@@ -385,6 +546,7 @@
     state.activeAlbum = null;
     if (section !== "artists") state.activeArtistName = null;
     updateSidebarHighlight();
+    saveUIState(true);
 
     if (trim(state.searchQuery)) {
       performSearch(trim(state.searchQuery));
@@ -493,6 +655,7 @@
 
   function loadArtistTracks(artist) {
     state.activeArtistName = artist.name;
+    saveUIState(true);
     renderLoading("Loading " + artist.name + "...");
     var escaped = String(artist.name || "").replace(/"/g, '\\"');
     var expr = 'album_artist is "' + escaped + '" or artist is "' + escaped + '"';
@@ -504,7 +667,7 @@
       }
       var tracks = (resp.tracks && resp.tracks.items) ? resp.tracks.items : [];
       var btns = [
-        makeButton("< Artists", "action-btn", function () { renderArtistsList(); }),
+        makeButton("< Artists", "action-btn", function () { state.activeArtistName = null; saveUIState(true); renderArtistsList(); }),
         makeButton("Save", "action-btn", function () { openCreatePlaylistModal(tracks); }),
         makeButton("Play", "action-btn primary", function () { playTrackList(tracks, false); })
       ];
@@ -559,6 +722,7 @@
 
   function loadAlbumTracks(album) {
     state.activeAlbum = album;
+    saveUIState(true);
     renderLoading("Loading " + album.name + "...");
     xhrJSON("GET", "/api/library/albums/" + encodeURIComponent(album.id) + "/tracks", null, function (err, data) {
       if (err || !data) {
@@ -567,7 +731,7 @@
       }
       var tracks = data.items || [];
       var btns = [
-        makeButton("< Albums", "action-btn", function () { renderAlbumsGrid(); }),
+        makeButton("< Albums", "action-btn", function () { state.activeAlbum = null; saveUIState(true); renderAlbumsGrid(); }),
         makeButton("Save", "action-btn", function () { openCreatePlaylistModal(tracks); }),
         makeButton("Play", "action-btn primary", function () { playTrackList(tracks, false); })
       ];
@@ -589,6 +753,7 @@
 
   function loadRatedTracks(flt) {
     state.ratingFilter = flt || "any";
+    saveUIState(true);
     var expr = ratingExprForFilter(state.ratingFilter);
     renderLoading("Loading rated tracks...");
     var url = "/api/search?type=track&expression=" + encodeURIComponent(expr) + "&limit=300&offset=0";
@@ -845,6 +1010,7 @@
         state.remoteQueue[q].rating = rating;
       }
     }
+    saveUIState(true);
   }
 
   function setTrackRating(trackId, stars, cb) {
@@ -990,6 +1156,7 @@
     }
     updatePlayerBar();
     highlightCurrentTrackRows();
+    saveUIState(true);
   }
 
   function playTrackList(tracks, shuffle) {
@@ -1039,12 +1206,14 @@
 
   function loadLocalIndex(idx) {
     if (idx < 0 || idx >= state.localQueue.length) return;
+    pendingRestoreTime = 0;
     state.localIndex = idx;
     var track = state.localQueue[idx];
     var url = trackStreamUrl(track);
     audio.pause();
     audio.setAttribute("src", url);
     try { audio.load(); } catch (e) {}
+    saveUIState(true);
     clientLog("play start id=" + track.id + " url=" + url);
     try {
       var p = audio.play();
@@ -1162,6 +1331,7 @@
   function toggleShuffle() {
     if (state.target === "local") {
       state.localShuffle = !state.localShuffle;
+      saveUIState(true);
       updatePlayerBar();
     } else {
       var next = !(state.remotePlayer && state.remotePlayer.shuffle);
@@ -1174,6 +1344,7 @@
   function toggleRepeat() {
     if (state.target === "local") {
       state.localRepeat = cycleRepeat(state.localRepeat);
+      saveUIState(true);
       updatePlayerBar();
     } else {
       var curr = (state.remotePlayer && state.remotePlayer.repeat) || "off";
@@ -1275,7 +1446,8 @@
         totalMs = (audio.duration && isFinite(audio.duration) && audio.duration > 0)
           ? Math.floor(audio.duration * 1000)
           : (lt.length_ms || 0);
-        elapsedMs = Math.floor((audio.currentTime || 0) * 1000);
+        var shownSec = pendingRestoreTime > 0 ? pendingRestoreTime : (audio.currentTime || 0);
+        elapsedMs = Math.floor(shownSec * 1000);
       }
       isPlaying = !audio.paused && !!audio.src;
       shuf = state.localShuffle;
@@ -1679,7 +1851,11 @@
       var pct = parseFloat(seekSlider.value) || 0;
       if (state.target === "local") {
         var dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : 0;
-        if (dur > 0) audio.currentTime = (pct / 100) * dur;
+        if (dur > 0) {
+          pendingRestoreTime = 0;
+          audio.currentTime = (pct / 100) * dur;
+          saveUIState(true);
+        }
       } else if (state.remotePlayer && state.remotePlayer.item_length_ms > 0) {
         var posMs = Math.round((pct / 100) * state.remotePlayer.item_length_ms);
         xhrJSON("PUT", "/api/player/seek?position_ms=" + posMs, null, function () {
@@ -1704,12 +1880,16 @@
 
     // HTML5 Audio events
     audio.addEventListener("timeupdate", function () {
-      if (state.target === "local" && !state.seeking) updatePlayerBar();
+      if (state.target === "local" && !state.seeking) {
+        updatePlayerBar();
+        saveUIState(false);
+      }
     });
     audio.addEventListener("play", function () {
       if (state.target === "local") updatePlayerBar();
     });
     audio.addEventListener("pause", function () {
+      saveUIState(true);
       if (state.target === "local") updatePlayerBar();
     });
     audio.addEventListener("ended", function () {
@@ -1717,8 +1897,15 @@
     });
     audio.addEventListener("loadedmetadata", function () {
       clientLog("loadedmetadata dur=" + audio.duration + " ready=" + audio.readyState);
+      if (pendingRestoreTime > 0 && audio.duration && isFinite(audio.duration) && audio.duration > 1) {
+        var seekTo = Math.min(pendingRestoreTime, Math.max(0, audio.duration - 1));
+        pendingRestoreTime = 0;
+        try { audio.currentTime = seekTo; } catch (e) {}
+      }
       if (state.target === "local") updatePlayerBar();
     });
+    window.addEventListener("pagehide", function () { saveUIState(true); });
+    window.addEventListener("beforeunload", function () { saveUIState(true); });
     audio.addEventListener("playing", function () {
       clientLog("playing src=" + audio.currentSrc);
       if (state.target === "local") updatePlayerBar();

@@ -6,7 +6,7 @@ Technical specification and operational guide for the **DaapSimple ES5 Web App**
 
 ## 1. Overview & Features
 
-- **Home Screen Web App:** Fullscreen launch via Safari **Share → Add to Home Screen** (`apple-mobile-web-app-capable`, `180×180` `apple-touch-icon.png`).
+- **Home Screen Web App (Safari-backed):** Add to Home Screen via Safari **Share → Add to Home Screen** (`180×180` `apple-touch-icon.png`). `apple-mobile-web-app-capable` is intentionally **omitted** so iOS 9/10 opens the icon in regular Safari — enabling background audio on Smart Cover close / app switch and preserving the tab instead of cold-reloading. `localStorage` also restores the last view, target, queue (capped at 200 tracks), active track, and position after any full reload.
 - **Dual Playback:**
   - **This Device:** HTML5 `<audio>` streaming via the local proxy (or proxied external URL streams).
   - **OwnTone Server:** Remote control of OwnTone player, queue, seek, volume, shuffle, repeat, and AirPlay/ALSA outputs (`DietPi` / `Computer`), polling every `2s` only while in Server mode.
@@ -25,7 +25,7 @@ web-app/
 ├── Dockerfile                  # python:3.12-alpine + mutagen (195 KB) with /health check
 ├── docker-compose.yml          # Host-network deployment on port 3690
 └── public/
-    ├── index.html              # Home Screen meta tags, layout shell, ?v=7 cache-busters
+    ├── index.html              # Home Screen meta tags, layout shell, ?v=8 cache-busters
     ├── styles.css              # iOS 9 Safari-safe CSS (no vars/grid/gap/backdrop-filter)
     ├── app.js                  # Strict ES5 client (XMLHttpRequest, HTML5 <audio>)
     └── apple-touch-icon.png    # 180x180 Home Screen icon

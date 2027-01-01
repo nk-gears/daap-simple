@@ -4,14 +4,13 @@
   <meta charset="utf-8">
   <title>DaapSimple</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <!-- Intentionally omit apple-mobile-web-app-capable so iOS 9/10 Home Screen icon
+       opens in Safari: keeps audio playing on cover close/app switch and preserves the tab. -->
   <meta name="apple-mobile-web-app-title" content="DaapSimple">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="/styles.css?v=7">
+  <link rel="stylesheet" href="/styles.css?v=8">
 </head>
 <body>
   <div id="app">
@@ -130,6 +129,6 @@
   <!-- Hidden HTML5 Audio Element for Local iPad Playback -->
   <audio id="audio-player" preload="none"></audio>
 
-  <script src="/app.js?v=7"></script>
+  <script src="/app.js?v=8"></script>
 </body>
 </html>
